@@ -244,7 +244,7 @@
     </div>
   </div>
   <div class="progress-wrap">
-    <div class="progress-fill" id="prog" style="width:10%"></div>
+    <div class="progress-fill" id="prog" style="width:9.1%"></div>
   </div>
 
   <div class="content">
@@ -486,6 +486,68 @@
       </div>
     </div>
 
+    <!-- Slide: Model Selection -->
+    <div class="slide" id="s_models">
+      <div class="slide-label">How-to</div>
+      <div class="slide-title">Choosing the right model</div>
+      <div class="body-text">
+        <p>Claude.ai offers three models. Using a heavier model than the task needs burns more tokens for no gain. Match the model to the work.</p>
+
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:1rem;">
+
+          <div style="display:grid;grid-template-columns:90px 1fr;gap:0;border:0.5px solid var(--gray-200);border-radius:var(--radius);overflow:hidden;">
+            <div style="background:#E1F5EE;padding:0.875rem 1rem;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border-right:0.5px solid var(--teal-border);">
+              <div style="font-size:11px;font-weight:700;color:var(--teal-dark);text-transform:uppercase;letter-spacing:0.07em;">Haiku</div>
+              <div style="font-size:11px;color:var(--teal-dark);margin-top:3px;">Lightest</div>
+            </div>
+            <div style="padding:0.875rem 1rem;background:white;">
+              <div style="font-size:13px;font-weight:600;color:var(--gray-900);margin-bottom:4px;">Fast answers, simple tasks</div>
+              <div style="font-size:13px;color:var(--gray-700);line-height:1.5;">Quick summaries, simple Q&amp;A, basic rewrites, single-step lookups. Uses the fewest tokens — stretch your weekly limit further.</div>
+              <div style="font-size:12px;color:var(--gray-500);margin-top:5px;font-style:italic;">Example: "Summarize this email in two sentences."</div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:90px 1fr;gap:0;border:0.5px solid var(--gray-200);border-radius:var(--radius);overflow:hidden;">
+            <div style="background:#EBF3FD;padding:0.875rem 1rem;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border-right:0.5px solid #B5D4F4;">
+              <div style="font-size:11px;font-weight:700;color:var(--blue-dark);text-transform:uppercase;letter-spacing:0.07em;">Sonnet</div>
+              <div style="font-size:11px;color:var(--blue-dark);margin-top:3px;">Default ✦</div>
+            </div>
+            <div style="padding:0.875rem 1rem;background:white;">
+              <div style="font-size:13px;font-weight:600;color:var(--gray-900);margin-bottom:4px;">Most everyday work — start here</div>
+              <div style="font-size:13px;color:var(--gray-700);line-height:1.5;">Writing, analysis, research, drafting SOPs, working with documents, client communication. Strong reasoning without the Opus token cost. If you're unsure, use Sonnet.</div>
+              <div style="font-size:12px;color:var(--gray-500);margin-top:5px;font-style:italic;">Example: "Draft a project status update for this client based on these notes."</div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:90px 1fr;gap:0;border:0.5px solid var(--gray-200);border-radius:var(--radius);overflow:hidden;">
+            <div style="background:#F5F0FA;padding:0.875rem 1rem;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border-right:0.5px solid #C9B8E8;">
+              <div style="font-size:11px;font-weight:700;color:#5B3A8A;text-transform:uppercase;letter-spacing:0.07em;">Opus</div>
+              <div style="font-size:11px;color:#5B3A8A;margin-top:3px;">Heaviest</div>
+            </div>
+            <div style="padding:0.875rem 1rem;background:white;">
+              <div style="font-size:13px;font-weight:600;color:var(--gray-900);margin-bottom:4px;">Complex reasoning only — use sparingly</div>
+              <div style="font-size:13px;color:var(--gray-700);line-height:1.5;">Multi-step problems, deep analysis, tasks where Sonnet's output wasn't good enough. Uses significantly more tokens. Don't default to Opus — reserve it for work that genuinely needs it.</div>
+              <div style="font-size:12px;color:var(--gray-500);margin-top:5px;font-style:italic;">Example: "Analyze these 12 contracts and flag inconsistencies across key clauses."</div>
+            </div>
+          </div>
+
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:1rem;">
+          <div class="path-box" style="margin-top:0;">
+            <div class="path-title">How to switch models</div>
+            <p style="font-size:13px;color:var(--gray-700);line-height:1.5;">Click the model name shown in the chat header or the dropdown near the message input. Select Haiku, Sonnet, or Opus from the list.</p>
+          </div>
+          <div class="path-box" style="margin-top:0;">
+            <div class="path-title">Token impact</div>
+            <p style="font-size:13px;color:var(--gray-700);line-height:1.5;">Haiku is lightest. Sonnet is moderate. Opus uses the most — it reasons more deeply per token. Using Opus on a Haiku-level task wastes your weekly limit.</p>
+          </div>
+        </div>
+
+        <div class="wb" style="margin-top:0.875rem;"><strong>Rule of thumb:</strong> Start with Sonnet. Drop to Haiku for simple tasks. Step up to Opus only if Sonnet's output isn't cutting it.</div>
+      </div>
+    </div>
+
     <!-- Slide 9: Checklist -->
     <div class="slide" id="s9">
       <div class="slide-label">Summary</div>
@@ -494,10 +556,11 @@
         <ul class="final-list">
           <li><div class="chk">✓</div>Write complete, specific prompts — no vague openers, no pleasantries</li>
           <li><div class="chk">✓</div>Keep conversations under 6–7 turns — start fresh for each new task</li>
+          <li><div class="chk">✓</div>Use Sonnet by default — drop to Haiku for simple tasks, Opus only when Sonnet isn't enough</li>
           <li><div class="chk">✓</div>Disconnect connectors when done: Settings → Connectors → Disconnect</li>
           <li><div class="chk">✓</div>Store context in Projects — don't paste it into every chat</li>
           <li><div class="chk">✓</div>Check Settings → Usage — watch session % and weekly "All models" %</li>
-          <li><div class="chk">✓</div>Above 70% weekly — go lean: shorter prompts, fewer turns, no connectors</li>
+          <li><div class="chk">✓</div>Above 70% weekly — go lean: shorter prompts, fewer turns, Haiku where possible</li>
           <li><div class="chk">✓</div>Hit a cap? Flag it to your manager before Claude stops responding</li>
         </ul>
         <div class="ib" style="margin-top:1.5rem;">Questions or edge cases? Bring them to your team lead — don't burn a 10-turn conversation asking Claude to explain itself.</div>
@@ -508,13 +571,13 @@
 
   <div class="nav-bar">
     <button class="btn" id="prevBtn" onclick="go(-1)" disabled>← Back</button>
-    <span class="slide-counter" id="counter">1 of 10</span>
+    <span class="slide-counter" id="counter">1 of 11</span>
     <button class="btn primary" id="nextBtn" onclick="go(1)">Next →</button>
   </div>
 </div>
 
 <script>
-  const slideOrder = ['s1','s2','s3','s4','s5','s5b','s6','s7','s8','s9'];
+  const slideOrder = ['s1','s2','s3','s4','s5','s5b','s6','s7','s_models','s8','s9'];
   const tot = slideOrder.length;
   let cur = 0;
   function go(d) {
