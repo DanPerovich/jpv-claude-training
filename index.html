@@ -53,9 +53,29 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 1rem;
   }
   .header-brand { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.85); letter-spacing: 0.05em; text-transform: uppercase; }
   .header-title { font-size: 13px; color: rgba(255,255,255,0.65); }
+  .header-link {
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.95);
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.35);
+    padding: 6px 12px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+  .header-link:hover { background: rgba(255,255,255,0.15); }
+  a.training-l2-link {
+    color: var(--teal-dark);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid var(--teal-border);
+  }
+  a.training-l2-link:hover { color: var(--teal); }
   .progress-wrap { background: rgba(255,255,255,0.2); height: 3px; }
   .progress-fill { height: 3px; background: white; transition: width 0.4s ease; }
   .content { padding: 2rem 2rem 1.5rem; }
@@ -231,7 +251,7 @@
     .callout-grid { grid-template-columns: 1fr; }
     .content { padding: 1.5rem 1.25rem 1rem; }
     .nav-bar { padding: 1rem 1.25rem; }
-    .header { padding: 1rem 1.25rem; }
+    .header { padding: 1rem 1.25rem; flex-wrap: wrap; }
   }
 </style>
 </head>
@@ -240,8 +260,9 @@
   <div class="header">
     <div>
       <div class="header-brand">JP Virtual</div>
-      <div class="header-title">Claude Efficiency Training</div>
+      <div class="header-title">Claude Efficiency Training — Level 1</div>
     </div>
+    <a class="header-link" href="level2.html">Level 2</a>
   </div>
   <div class="progress-wrap">
     <div class="progress-fill" id="prog" style="width:9.1%"></div>
@@ -256,6 +277,7 @@
       <div class="body-text">
         <p>This 5-minute training covers how to use Claude.ai without burning through your usage limits. Bad habits cost real money and throttle your team's access.</p>
         <div class="ib">By the end: you'll know what tokens and turns are, how to write better prompts, exactly where to turn off connectors, and how to read your real usage screen.</div>
+        <p style="margin-top:1rem;font-size:14px;color:var(--gray-700);line-height:1.6;">After Level 1, continue with <a class="training-l2-link" href="level2.html">Level 2 — Trust, quality &amp; workflows</a> (data rules, verification, client-ready QC, sharing, and day-to-day patterns).</p>
       </div>
     </div>
 
@@ -564,6 +586,7 @@
           <li><div class="chk">✓</div>Hit a cap? Flag it to your manager before Claude stops responding</li>
         </ul>
         <div class="ib" style="margin-top:1.5rem;">Questions or edge cases? Bring them to your team lead — don't burn a 10-turn conversation asking Claude to explain itself.</div>
+        <div class="ib" style="margin-top:0.75rem;">Next step: <a class="training-l2-link" href="level2.html">Level 2 — Trust, quality &amp; workflows</a></div>
       </div>
     </div>
 

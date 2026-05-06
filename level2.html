@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JP Virtual — Claude Training Level 2</title>
+<style>
+  :root {
+    --teal: #1D9E75;
+    --teal-dark: #0F6E56;
+    --teal-light: #E1F5EE;
+    --teal-border: #5DCAA5;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --red: #993C1D;
+    --red-light: #FCEBEB;
+    --red-border: #F09595;
+    --blue-light: #B5D4F4;
+    --blue-dark: #042C53;
+    --gray-100: #F5F5F3;
+    --gray-200: #E8E8E4;
+    --gray-300: #D3D1C7;
+    --gray-500: #8C8C86;
+    --gray-700: #4A4A46;
+    --gray-900: #1A1A18;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --mono: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; }
+  body {
+    font-family: var(--font);
+    background: #F0EFEB;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+  .shell {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+    width: 100%;
+    max-width: 700px;
+    overflow: hidden;
+  }
+  .header {
+    background: var(--teal);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .header-brand { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.85); letter-spacing: 0.05em; text-transform: uppercase; }
+  .header-title { font-size: 13px; color: rgba(255,255,255,0.65); }
+  .header-link {
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.95);
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.35);
+    padding: 6px 12px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+  .header-link:hover { background: rgba(255,255,255,0.15); }
+  .progress-wrap { background: rgba(255,255,255,0.2); height: 3px; }
+  .progress-fill { height: 3px; background: white; transition: width 0.4s ease; }
+  .content { padding: 2rem 2rem 1.5rem; }
+  .slide { display: none; }
+  .slide.active { display: block; }
+  .slide-label { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; color: var(--gray-500); text-transform: uppercase; margin-bottom: 0.4rem; }
+  .slide-title { font-size: 24px; font-weight: 600; color: var(--gray-900); margin-bottom: 1rem; line-height: 1.2; }
+  .body-text { font-size: 15px; color: var(--gray-700); line-height: 1.7; }
+  .ib {
+    background: #F0FAF6;
+    border-left: 3px solid var(--teal);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 0.75rem 1rem;
+    margin-top: 1rem;
+    font-size: 14px;
+    color: var(--gray-900);
+    line-height: 1.6;
+  }
+  .wb {
+    background: var(--amber-light);
+    border-left: 3px solid var(--amber);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 0.75rem 1rem;
+    margin-top: 1rem;
+    font-size: 14px;
+    color: #412402;
+    line-height: 1.6;
+  }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 0.75rem; }
+  .card {
+    border-radius: var(--radius-sm);
+    padding: 0.875rem 1rem;
+    border: 0.5px solid var(--gray-200);
+    background: white;
+    margin-top: 0;
+  }
+  .card.bad { border-color: var(--red-border); background: var(--red-light); }
+  .card.good { border-color: var(--teal-border); background: var(--teal-light); }
+  .card + .card { margin-top: 0.6rem; }
+  .card-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.4rem; }
+  .bad .card-label { color: var(--red); }
+  .good .card-label { color: var(--teal-dark); }
+  .bad p, .bad li { color: #4A1B0C; font-size: 14px; line-height: 1.5; }
+  .good p, .good li { color: #04342C; font-size: 14px; line-height: 1.5; }
+  .path-box {
+    background: var(--gray-100);
+    border: 0.5px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-top: 0.75rem;
+  }
+  .path-title { font-size: 12px; font-weight: 600; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .step-list { list-style: none; padding: 0; margin-top: 1rem; }
+  .step-list li { display: flex; gap: 10px; padding: 8px 0; border-bottom: 0.5px solid var(--gray-200); font-size: 14px; color: var(--gray-700); align-items: flex-start; line-height: 1.5; }
+  .step-list li:last-child { border-bottom: none; }
+  .step-num { min-width: 22px; height: 22px; background: var(--teal); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; margin-top: 1px; flex-shrink: 0; }
+  .final-list { list-style: none; padding: 0; margin-top: 1rem; }
+  .final-list li { display: flex; gap: 10px; padding: 9px 0; border-bottom: 0.5px solid var(--gray-200); font-size: 14px; color: var(--gray-700); align-items: flex-start; line-height: 1.5; }
+  .final-list li:last-child { border-bottom: none; }
+  .chk { width: 20px; height: 20px; border: 1.5px solid var(--teal); border-radius: 5px; background: var(--teal-light); display: flex; align-items: center; justify-content: center; color: var(--teal-dark); font-size: 12px; min-width: 20px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 2rem;
+    border-top: 0.5px solid var(--gray-200);
+    background: var(--gray-100);
+  }
+  .btn {
+    border: 1px solid var(--gray-300);
+    background: white;
+    border-radius: 8px;
+    padding: 9px 22px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--gray-900);
+    cursor: pointer;
+    font-family: var(--font);
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn:hover { background: var(--gray-100); }
+  .btn:disabled { opacity: 0.3; cursor: default; }
+  .btn.primary { background: var(--teal); color: white; border-color: var(--teal); }
+  .btn.primary:hover { background: var(--teal-dark); border-color: var(--teal-dark); }
+  .slide-counter { font-size: 13px; color: var(--gray-500); }
+  code { font-family: var(--mono); font-size: 13px; background: var(--gray-100); border: 0.5px solid var(--gray-200); border-radius: 4px; padding: 1px 6px; }
+  strong { font-weight: 600; color: var(--gray-900); }
+  .body-text ul.bullets { margin-top: 0.75rem; padding-left: 1.25rem; font-size: 14px; color: var(--gray-700); line-height: 1.75; }
+
+  @media (max-width: 500px) {
+    .two-col { grid-template-columns: 1fr; }
+    .content { padding: 1.5rem 1.25rem 1rem; }
+    .nav-bar { padding: 1rem 1.25rem; }
+    .header { padding: 1rem 1.25rem; flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="header">
+    <div>
+      <div class="header-brand">JP Virtual</div>
+      <div class="header-title">Claude Training — Level 2</div>
+    </div>
+    <a class="header-link" href="index.html">Level 1</a>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-fill" id="prog" style="width:10%"></div>
+  </div>
+
+  <div class="content">
+
+    <div class="slide active" id="l1">
+      <div class="slide-label">Level 2 — After efficiency basics</div>
+      <div class="slide-title">Trust, quality &amp; day-to-day workflows</div>
+      <div class="body-text">
+        <p>Level 1 covered tokens, turns, connectors, prompts, Projects, models, and usage. This module adds what you need to use Claude safely and professionally every day: data rules, verification, client-ready output, and practical habits.</p>
+        <div class="ib">Complete <a href="index.html" style="color:var(--teal-dark);font-weight:600;">Level 1</a> first if you haven't already — Level 2 assumes you know those habits.</div>
+      </div>
+    </div>
+
+    <div class="slide" id="l2">
+      <div class="slide-label">Topic 1 of 8</div>
+      <div class="slide-title">Data handling &amp; acceptable use</div>
+      <div class="body-text">
+        <p>Treat Claude like any other cloud tool: assume prompts and uploads can be processed and stored according to Anthropic's terms. Follow JP Virtual's confidentiality rules first.</p>
+        <div class="card bad" style="margin-top:1rem;">
+          <div class="card-label">Do not paste or upload without clearance</div>
+          <ul class="bullets" style="list-style:disc;margin-top:0.5rem;">
+            <li>Passwords, API keys, or full payment card data</li>
+            <li>Unreleased financials, compensation, or HR/medical details (unless your role and policy say otherwise)</li>
+            <li>Anything classified or restricted by a client contract</li>
+          </ul>
+        </div>
+        <div class="card good">
+          <div class="card-label">Safer patterns</div>
+          <ul class="bullets" style="list-style:disc;margin-top:0.5rem;">
+            <li>Summarize or redact: describe the situation without names/IDs when you can</li>
+            <li>Use Projects for approved, reusable context instead of re-pasting sensitive blocks</li>
+            <li>When unsure — ask your manager or IT before pasting client or employee data</li>
+          </ul>
+        </div>
+        <div class="wb" style="margin-top:0.875rem;">Your employment agreement and client NDAs still apply. "The AI suggested it" is not an exception.</div>
+      </div>
+    </div>
+
+    <div class="slide" id="l3">
+      <div class="slide-label">Topic 2 of 8</div>
+      <div class="slide-title">Verification &amp; human judgment</div>
+      <div class="body-text">
+        <p>Claude can sound confident while being wrong — especially with numbers, dates, names, legal language, and "facts" from memory. Your job is to verify before you rely on output.</p>
+        <ul class="step-list">
+          <li><div class="step-num">1</div><div><strong>Check the brittle stuff:</strong> figures, deadlines, policy citations, product names, and anything that could embarrass the company if wrong.</div></li>
+          <li><div class="step-num">2</div><div><strong>Legal / compliance:</strong> use Claude for drafting ideas only — not final legal, regulatory, or contractual language without human review.</div></li>
+          <li><div class="step-num">3</div><div><strong>Connectors:</strong> if Claude pulls data from QuickBooks, Drive, etc., spot-check that it matches the source; misreads happen.</div></li>
+          <li><div class="step-num">4</div><div><strong>When stakes are high:</strong> get a second human review — don't "ship" client-facing or binding content on model output alone.</div></li>
+        </ul>
+        <div class="ib">Think of Claude as a fast intern: great for drafts and structure, not a substitute for your judgment on what goes external.</div>
+      </div>
+    </div>
+
+    <div class="slide" id="l4">
+      <div class="slide-label">Topic 3 of 8</div>
+      <div class="slide-title">Brand, tone &amp; QC before send</div>
+      <div class="body-text">
+        <p>Align output with how JP Virtual actually sounds — and with whatever approval process your role requires — before anything reaches a client or the public.</p>
+        <div class="two-col">
+          <div class="path-box" style="margin-top:0;">
+            <div class="path-title">Before client-facing send</div>
+            <ul class="bullets" style="list-style:disc;padding-left:1rem;font-size:13px;line-height:1.65;">
+              <li>Match templates (estimates, emails, SOPs) your team already uses</li>
+              <li>Strip AI filler: hedge phrases, fake enthusiasm, wrong formality</li>
+              <li>Confirm names, project refs, and next steps are accurate</li>
+            </ul>
+          </div>
+          <div class="path-box" style="margin-top:0;">
+            <div class="path-title">Use Projects &amp; instructions</div>
+            <p style="font-size:13px;color:var(--gray-700);line-height:1.6;">Put tone guides and examples in <strong>Project instructions</strong> so you don't re-explain voice every chat (see Level 1). One short internal QC pass beats ten revision turns with the model.</p>
+          </div>
+        </div>
+        <div class="wb">If your team has a "needs manager sign-off" list for certain communications, that list applies to Claude-assisted drafts too.</div>
+      </div>
+    </div>
+
+    <div class="slide" id="l5">
+      <div class="slide-label">Topic 4 of 8</div>
+      <div class="slide-title">Usage screen: Design, routines &amp; caps</div>
+      <div class="body-text">
+        <p>Level 1 explained session and weekly limits. The same <code>Settings → Usage</code> page also lists features that consume budget differently — know what they are before you lean on them.</p>
+        <div class="path-box">
+          <div class="path-title">Claude Design</div>
+          <p style="font-size:14px;color:var(--gray-700);line-height:1.6;">Visual/layout work has its own usage line. Use it when design output is the goal — not for plain text that Sonnet could handle in chat.</p>
+        </div>
+        <div class="path-box" style="margin-top:0.75rem;">
+          <div class="path-title">Daily included routine runs</div>
+          <p style="font-size:14px;color:var(--gray-700);line-height:1.6;"><strong>Routines</strong> are saved, repeatable automations. They can save time on recurring tasks but still count against your plan. Reserve them for workflows you'll actually repeat; don't burn runs on one-off experiments.</p>
+        </div>
+        <div class="ib">If you're near weekly limits, treat Design and routines like Opus — use deliberately, not by default.</div>
+      </div>
+    </div>
+
+    <div class="slide" id="l6">
+      <div class="slide-label">Topic 5 of 8</div>
+      <div class="slide-title">Files &amp; Projects: security &amp; hygiene</div>
+      <div class="body-text">
+        <p>Projects reduce paste-heavy chats — but they also concentrate context in one place. Manage them with the same care as a shared drive folder.</p>
+        <ul class="step-list">
+          <li><div class="step-num">1</div><div><strong>Minimize duplication:</strong> one canonical SOP in the Project beats the same PDF uploaded in five separate chats.</div></li>
+          <li><div class="step-num">2</div><div><strong>Redact when possible:</strong> if a doc contains data you don't need for the task, use a redacted copy or a summary doc in the Project.</div></li>
+          <li><div class="step-num">3</div><div><strong>Right tool:</strong> quick one-off question → normal chat. Repeatable work with stable context → Project. Don't put highly sensitive archives in a Project "just in case."</div></li>
+          <li><div class="step-num">4</div><div><strong>Connectors:</strong> remember Level 1 — connectors work in <strong>private</strong> projects, not shared projects. Plan visibility accordingly.</div></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="slide" id="l7">
+      <div class="slide-label">Topic 6 of 8</div>
+      <div class="slide-title">Collaboration &amp; sharing</div>
+      <div class="body-text">
+        <p>Chats, artifacts, and Projects can be shared with teammates depending on how you configure them. Share with the same judgment you'd use forwarding an email.</p>
+        <div class="two-col">
+          <div class="card bad">
+            <div class="card-label">Higher risk</div>
+            <p>Sharing a long chat that contains client specifics, rough drafts you didn't intend to publish, or connector-pulled data screenshots.</p>
+          </div>
+          <div class="card good">
+            <div class="card-label">Lower risk</div>
+            <p>Sharing a cleaned artifact, a Project with approved docs only, or a short thread scoped to a non-sensitive task.</p>
+          </div>
+        </div>
+        <div class="path-box" style="margin-top:0.875rem;">
+          <div class="path-title">Shared vs private Projects</div>
+          <p style="font-size:14px;color:var(--gray-700);line-height:1.6;"><strong>Shared</strong> Projects help the team align on instructions and files — but connectors don't run there. Use <strong>private</strong> Projects when you need integrations; keep membership tight.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide" id="l8">
+      <div class="slide-label">Topic 7 of 8</div>
+      <div class="slide-title">Workflow patterns (beyond "fewer turns")</div>
+      <div class="body-text">
+        <p>Level 1 says to keep threads short. These patterns help you get quality output without chaining endless follow-ups.</p>
+        <ul class="step-list">
+          <li><div class="step-num">1</div><div><strong>Split phases:</strong> research / outline → draft → tighten can be separate short chats if each has a clear deliverable.</div></li>
+          <li><div class="step-num">2</div><div><strong>Ask for structure:</strong> "table with columns X,Y,Z", "five bullets max", "assumptions stated upfront" — reduces vague paragraphs.</div></li>
+          <li><div class="step-num">3</div><div><strong>Constrain format:</strong> paste a template and ask Claude to fill only the placeholders.</div></li>
+          <li><div class="step-num">4</div><div><strong>One revision pass:</strong> instead of three vague "make it better" turns, give one list: shorter, warmer, fix bullet 2, remove jargon.</div></li>
+        </ul>
+        <div class="ib">Good structure in your first message saves more tokens than polite small talk (Level 1) — and keeps you under the turn guideline.</div>
+      </div>
+    </div>
+
+    <div class="slide" id="l9">
+      <div class="slide-label">Topic 8 of 8</div>
+      <div class="slide-title">Mobile vs desktop</div>
+      <div class="body-text">
+        <p>Claude works on phone and tablet — choose the surface that matches risk and task size.</p>
+        <div class="two-col">
+          <div class="card good">
+            <div class="card-label">Mobile is fine for</div>
+            <ul class="bullets" style="list-style:disc;margin-top:0.5rem;">
+              <li>Quick rewrites and short summaries</li>
+              <li>Brainstorming bullets you'll refine later</li>
+              <li>Low-sensitivity Q&amp;A</li>
+            </ul>
+          </div>
+          <div class="card bad">
+            <div class="card-label">Prefer desktop for</div>
+            <ul class="bullets" style="list-style:disc;margin-top:0.5rem;">
+              <li>Large file review and multi-doc Projects</li>
+              <li>Connector-heavy workflows (easier auth, fewer mistakes)</li>
+              <li>Copying structured output into other systems</li>
+            </ul>
+          </div>
+        </div>
+        <div class="wb">Avoid pasting highly sensitive data on shared or unattended devices — same rule as email.</div>
+      </div>
+    </div>
+
+    <div class="slide" id="l10">
+      <div class="slide-label">Summary</div>
+      <div class="slide-title">Level 2 checklist</div>
+      <div class="body-text">
+        <ul class="final-list">
+          <li><div class="chk">✓</div>Know what not to put in Claude; redact or ask when unsure</li>
+          <li><div class="chk">✓</div>Verify numbers, names, dates, and legal-ish language before relying on output</li>
+          <li><div class="chk">✓</div>QC client-facing drafts against templates and approval rules</li>
+          <li><div class="chk">✓</div>Use Design and routines on purpose — they draw on usage too</li>
+          <li><div class="chk">✓</div>Keep Projects lean: no duplicate sensitive dumps; private vs shared per connector needs</li>
+          <li><div class="chk">✓</div>Share chats/Projects like you'd share email — scope and sensitivity matter</li>
+          <li><div class="chk">✓</div>Structure prompts (phases, format, one revision list) to stay efficient</li>
+          <li><div class="chk">✓</div>Use mobile for light tasks; desktop for heavy files and connectors</li>
+        </ul>
+        <div class="ib" style="margin-top:1.25rem;">Back to <a href="index.html" style="color:var(--teal-dark);font-weight:600;">Level 1 — Efficiency</a> for tokens, connectors, and usage details.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="nav-bar">
+    <button class="btn" id="prevBtn" onclick="go(-1)" disabled>← Back</button>
+    <span class="slide-counter" id="counter">1 of 10</span>
+    <button class="btn primary" id="nextBtn" onclick="go(1)">Next →</button>
+  </div>
+</div>
+
+<script>
+  const slideOrder = ['l1','l2','l3','l4','l5','l6','l7','l8','l9','l10'];
+  const tot = slideOrder.length;
+  let cur = 0;
+  function go(d) {
+    document.getElementById(slideOrder[cur]).classList.remove('active');
+    cur = Math.max(0, Math.min(tot - 1, cur + d));
+    document.getElementById(slideOrder[cur]).classList.add('active');
+    document.getElementById('prog').style.width = ((cur + 1) / tot * 100) + '%';
+    document.getElementById('counter').textContent = (cur + 1) + ' of ' + tot;
+    document.getElementById('prevBtn').disabled = cur === 0;
+    const nb = document.getElementById('nextBtn');
+    if (cur === tot - 1) {
+      nb.textContent = 'Done ✓';
+      nb.onclick = null;
+      nb.disabled = true;
+    } else {
+      nb.textContent = 'Next →';
+      nb.onclick = () => go(1);
+      nb.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>
