@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JP Virtual — Claude Efficiency Training</title>
+<style>
+  :root {
+    --teal: #1D9E75;
+    --teal-dark: #0F6E56;
+    --teal-light: #E1F5EE;
+    --teal-border: #5DCAA5;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --red: #993C1D;
+    --red-light: #FCEBEB;
+    --red-border: #F09595;
+    --blue-light: #B5D4F4;
+    --blue-dark: #042C53;
+    --gray-100: #F5F5F3;
+    --gray-200: #E8E8E4;
+    --gray-300: #D3D1C7;
+    --gray-500: #8C8C86;
+    --gray-700: #4A4A46;
+    --gray-900: #1A1A18;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --mono: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; }
+  body {
+    font-family: var(--font);
+    background: #F0EFEB;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+  .shell {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+    width: 100%;
+    max-width: 700px;
+    overflow: hidden;
+  }
+  .header {
+    background: var(--teal);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header-brand { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.85); letter-spacing: 0.05em; text-transform: uppercase; }
+  .header-title { font-size: 13px; color: rgba(255,255,255,0.65); }
+  .progress-wrap { background: rgba(255,255,255,0.2); height: 3px; }
+  .progress-fill { height: 3px; background: white; transition: width 0.4s ease; }
+  .content { padding: 2rem 2rem 1.5rem; }
+  .slide { display: none; }
+  .slide.active { display: block; }
+  .slide-label { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; color: var(--gray-500); text-transform: uppercase; margin-bottom: 0.4rem; }
+  .slide-title { font-size: 24px; font-weight: 600; color: var(--gray-900); margin-bottom: 1rem; line-height: 1.2; }
+  .body-text { font-size: 15px; color: var(--gray-700); line-height: 1.7; }
+  .ib {
+    background: #F0FAF6;
+    border-left: 3px solid var(--teal);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 0.75rem 1rem;
+    margin-top: 1rem;
+    font-size: 14px;
+    color: var(--gray-900);
+    line-height: 1.6;
+  }
+  .wb {
+    background: var(--amber-light);
+    border-left: 3px solid var(--amber);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 0.75rem 1rem;
+    margin-top: 1rem;
+    font-size: 14px;
+    color: #412402;
+    line-height: 1.6;
+  }
+  /* Token viz */
+  .token-row { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 0.75rem; }
+  .token-chip {
+    background: #EBF3FD;
+    color: #1A4A7A;
+    border: 0.5px solid #B5D4F4;
+    border-radius: 4px;
+    padding: 3px 9px;
+    font-size: 13px;
+    font-family: var(--mono);
+  }
+  /* Turn diagram */
+  .turn-diagram { display: flex; flex-direction: column; gap: 7px; margin-top: 1rem; }
+  .turn-row { display: flex; gap: 8px; align-items: flex-start; }
+  .turn-badge {
+    min-width: 68px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 4px;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .tu { background: var(--blue-light); color: var(--blue-dark); }
+  .tc { background: var(--gray-200); color: var(--gray-700); }
+  .tw-warn { background: #F7C1C1; color: #501313; }
+  .turn-msg {
+    font-size: 13px;
+    color: var(--gray-700);
+    padding: 5px 10px;
+    border: 0.5px solid var(--gray-200);
+    border-radius: 6px;
+    background: var(--gray-100);
+    flex: 1;
+    line-height: 1.45;
+  }
+  .turn-msg.hl { border-color: var(--red-border); background: var(--red-light); color: #4A1B0C; }
+  /* Two-col cards */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 0.75rem; }
+  .card {
+    border-radius: var(--radius-sm);
+    padding: 0.875rem 1rem;
+    border: 0.5px solid var(--gray-200);
+    background: white;
+    margin-top: 0;
+  }
+  .card.bad { border-color: var(--red-border); background: var(--red-light); }
+  .card.good { border-color: var(--teal-border); background: var(--teal-light); }
+  .card + .card { margin-top: 0.6rem; }
+  .card-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.4rem; }
+  .bad .card-label { color: var(--red); }
+  .good .card-label { color: var(--teal-dark); }
+  .bad p, .bad li { color: #4A1B0C; font-size: 14px; line-height: 1.5; }
+  .good p, .good li { color: #04342C; font-size: 14px; line-height: 1.5; }
+  .prompt-text { font-family: var(--mono); font-size: 13px; line-height: 1.6; }
+  .why { font-size: 12px; margin-top: 0.4rem; opacity: 0.75; font-style: italic; }
+  /* Path boxes */
+  .path-box {
+    background: var(--gray-100);
+    border: 0.5px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-top: 0.75rem;
+  }
+  .path-title { font-size: 12px; font-weight: 600; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .path-crumbs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .crumb {
+    background: white;
+    border: 0.5px solid var(--gray-300);
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray-900);
+  }
+  .arrow { color: var(--gray-500); font-size: 14px; }
+  .path-note { font-size: 13px; color: var(--gray-700); margin-top: 8px; line-height: 1.5; }
+  .disc-btn { display: inline-block; background: var(--red-light); border: 0.5px solid var(--red-border); color: var(--red); border-radius: 4px; padding: 1px 9px; font-size: 12px; font-weight: 600; }
+  /* Step list */
+  .step-list { list-style: none; padding: 0; margin-top: 1rem; }
+  .step-list li { display: flex; gap: 10px; padding: 8px 0; border-bottom: 0.5px solid var(--gray-200); font-size: 14px; color: var(--gray-700); align-items: flex-start; line-height: 1.5; }
+  .step-list li:last-child { border-bottom: none; }
+  .step-num { min-width: 22px; height: 22px; background: var(--teal); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; margin-top: 1px; flex-shrink: 0; }
+  /* Usage mockup */
+  .usage-mock {
+    background: var(--gray-100);
+    border: 0.5px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-top: 1rem;
+  }
+  .usage-section-h { font-size: 16px; font-weight: 600; color: var(--gray-900); margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+  .plan-badge { font-size: 12px; font-weight: 500; background: var(--gray-200); color: var(--gray-700); padding: 2px 8px; border-radius: 4px; }
+  .usage-row { margin-bottom: 0.875rem; }
+  .usage-row-hdr { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 4px; }
+  .usage-row-label { font-size: 14px; font-weight: 500; color: var(--gray-900); }
+  .usage-row-sub { font-size: 12px; color: var(--gray-500); margin-top: 1px; }
+  .usage-pct { font-size: 13px; color: var(--gray-700); }
+  .ubar { background: var(--gray-300); border-radius: 4px; height: 8px; margin-top: 5px; }
+  .ubar-fill { height: 8px; border-radius: 4px; background: #378ADD; }
+  .usage-divider { border: none; border-top: 0.5px solid var(--gray-200); margin: 1rem 0; }
+  .usage-sub-h { font-size: 15px; font-weight: 600; color: var(--gray-900); margin-bottom: 0.75rem; }
+  /* Callout grid */
+  .callout-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 0.875rem; }
+  .callout-card { background: var(--gray-100); border: 0.5px solid var(--gray-200); border-radius: var(--radius-sm); padding: 0.75rem; }
+  .callout-label { font-size: 10px; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 4px; }
+  .callout-val { font-size: 14px; font-weight: 600; color: var(--gray-900); }
+  .callout-sub { font-size: 12px; color: var(--gray-500); margin-top: 2px; }
+  /* Checklist */
+  .final-list { list-style: none; padding: 0; margin-top: 1rem; }
+  .final-list li { display: flex; gap: 10px; padding: 9px 0; border-bottom: 0.5px solid var(--gray-200); font-size: 14px; color: var(--gray-700); align-items: center; line-height: 1.5; }
+  .final-list li:last-child { border-bottom: none; }
+  .chk { width: 20px; height: 20px; border: 1.5px solid var(--teal); border-radius: 5px; background: var(--teal-light); display: flex; align-items: center; justify-content: center; color: var(--teal-dark); font-size: 12px; min-width: 20px; font-weight: 700; }
+  /* Nav */
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 2rem;
+    border-top: 0.5px solid var(--gray-200);
+    background: var(--gray-100);
+  }
+  .btn {
+    border: 1px solid var(--gray-300);
+    background: white;
+    border-radius: 8px;
+    padding: 9px 22px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--gray-900);
+    cursor: pointer;
+    font-family: var(--font);
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn:hover { background: var(--gray-100); }
+  .btn:disabled { opacity: 0.3; cursor: default; }
+  .btn.primary { background: var(--teal); color: white; border-color: var(--teal); }
+  .btn.primary:hover { background: var(--teal-dark); border-color: var(--teal-dark); }
+  .slide-counter { font-size: 13px; color: var(--gray-500); }
+  code { font-family: var(--mono); font-size: 13px; background: var(--gray-100); border: 0.5px solid var(--gray-200); border-radius: 4px; padding: 1px 6px; }
+  strong { font-weight: 600; color: var(--gray-900); }
+
+  @media (max-width: 500px) {
+    .two-col { grid-template-columns: 1fr; }
+    .callout-grid { grid-template-columns: 1fr; }
+    .content { padding: 1.5rem 1.25rem 1rem; }
+    .nav-bar { padding: 1rem 1.25rem; }
+    .header { padding: 1rem 1.25rem; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="header">
+    <div>
+      <div class="header-brand">JP Virtual</div>
+      <div class="header-title">Claude Efficiency Training</div>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-fill" id="prog" style="width:10%"></div>
+  </div>
+
+  <div class="content">
+
+    <!-- Slide 1: Intro -->
+    <div class="slide active" id="s1">
+      <div class="slide-label">JP Virtual — Internal Training</div>
+      <div class="slide-title">Using Claude efficiently</div>
+      <div class="body-text">
+        <p>This 5-minute training covers how to use Claude.ai without burning through your usage limits. Bad habits cost real money and throttle your team's access.</p>
+        <div class="ib">By the end: you'll know what tokens and turns are, how to write better prompts, exactly where to turn off connectors, and how to read your real usage screen.</div>
+      </div>
+    </div>
+
+    <!-- Slide 2: Tokens -->
+    <div class="slide" id="s2">
+      <div class="slide-label">Concept 1 of 6</div>
+      <div class="slide-title">What are tokens?</div>
+      <div class="body-text">
+        <p>Tokens are the units Claude uses to read and write. Roughly <strong>1 token = ¾ of a word</strong>. Every message you send and every response you receive burns tokens from your usage limit.</p>
+        <p style="margin-top:0.75rem;font-size:14px;color:#6B6B66;">This sentence, broken into tokens:</p>
+        <div class="token-row">
+          <span class="token-chip">The</span><span class="token-chip"> quick</span><span class="token-chip"> brown</span><span class="token-chip"> fox</span><span class="token-chip"> jumps</span><span class="token-chip"> over</span><span class="token-chip"> the</span><span class="token-chip"> lazy</span><span class="token-chip"> dog</span>
+        </div>
+        <div class="ib">Usage limits are tracked at the <strong>session level</strong> and <strong>weekly level</strong> — not monthly. Hit the session cap: wait for it to reset (a few hours). Hit the weekly cap: wait until Monday 2pm.</div>
+      </div>
+    </div>
+
+    <!-- Slide 3: Turns -->
+    <div class="slide" id="s3">
+      <div class="slide-label">Concept 2 of 6</div>
+      <div class="slide-title">What is a "turn"?</div>
+      <div class="body-text">
+        <p>One turn = one message you send + one response Claude gives. The problem: <strong>Claude re-reads the entire conversation on every single turn.</strong> Costs compound fast.</p>
+        <div class="turn-diagram">
+          <div class="turn-row"><div class="turn-badge tu">Turn 1<br>You</div><div class="turn-msg">Write a bio for our website.</div></div>
+          <div class="turn-row"><div class="turn-badge tc">Turn 1<br>Claude</div><div class="turn-msg">Here's a bio: [200 words]</div></div>
+          <div class="turn-row"><div class="turn-badge tu">Turn 2<br>You</div><div class="turn-msg">Make it shorter.</div></div>
+          <div class="turn-row"><div class="turn-badge tc">Turn 2<br>Claude</div><div class="turn-msg">Re-reads turns 1+2 + generates reply. Token cost already 2–3× your first message.</div></div>
+          <div class="turn-row"><div class="turn-badge tw-warn">Turn 7<br>You</div><div class="turn-msg hl">Entire history re-read again. Costs spiraling. Start a new chat instead.</div></div>
+        </div>
+        <div class="wb"><strong>Rule:</strong> Keep conversations under 6–7 turns. Start a fresh conversation for each distinct task.</div>
+      </div>
+    </div>
+
+    <!-- Slide 4: What is MCP -->
+    <div class="slide" id="s4">
+      <div class="slide-label">Concept 3 of 6</div>
+      <div class="slide-title">What is MCP / Connectors?</div>
+      <div class="body-text">
+        <p>MCP (Model Context Protocol) is the technology that lets Claude connect to external tools — QuickBooks, Google Drive, Slack, Gmail, Canva, and more. In Claude.ai these are called <strong>Connectors</strong>.</p>
+        <div class="two-col">
+          <div class="card bad">
+            <div class="card-label">What goes wrong</div>
+            <p>When a connector is active, Claude processes it on every message — even when you're just drafting an email and don't need QuickBooks. Burns your session and weekly limits faster.</p>
+          </div>
+          <div class="card good">
+            <div class="card-label">The rule</div>
+            <p>Enable a connector only for the conversation where you need it. Toggle it off when done. Don't leave connectors running in every chat.</p>
+          </div>
+        </div>
+        <div class="wb" style="margin-top:0.875rem;"><strong>Token cost reminder:</strong> Every active connector adds overhead to every message in that conversation — even if you never ask Claude to use it. Only enable what you need, when you need it.</div>
+      </div>
+    </div>
+
+    <!-- Slide 5: Setup and Auth -->
+    <div class="slide" id="s5">
+      <div class="slide-label">Concept 4 of 6 — Setup</div>
+      <div class="slide-title">Connectors: who does what</div>
+      <div class="body-text">
+        <p>There are two separate steps to get a connector working. They involve different people.</p>
+
+        <div class="path-box" style="border-color: var(--teal-border);">
+          <div class="path-title" style="color: var(--teal-dark);">Step 1 — Admin sets it up (Jaclyn or Dan)</div>
+          <p style="font-size:14px;color:var(--gray-700);line-height:1.6;">Connectors are configured at the team account level. Only Jaclyn or Dan can add a connector to the JP Virtual team account. If you need a connector that isn't available, ask them — don't try to set it up yourself.</p>
+        </div>
+
+        <div class="path-box" style="margin-top:0.75rem;">
+          <div class="path-title">Step 2 — Each employee authenticates on their own</div>
+          <p style="font-size:14px;color:var(--gray-700);line-height:1.6;">Once a connector is available to the team, <strong>you must log in to that service yourself</strong> the first time you use it. Claude will prompt you to authenticate — this connects your personal account (e.g., your Google login for Drive, your Slack workspace).</p>
+          <ul style="margin-top:0.6rem;padding-left:1rem;font-size:14px;color:var(--gray-700);line-height:1.8;">
+            <li>Authentication is per-user — Jaclyn logging in doesn't log you in.</li>
+            <li>Once you authenticate, it persists across sessions (web, desktop, iOS, Android).</li>
+            <li>If a connector stops working, try disconnecting and reconnecting: <code>Settings → Connectors</code>.</li>
+          </ul>
+        </div>
+        <div class="ib">Need a new connector added to the team? Message Jaclyn or Dan — don't wait until you're mid-task.</div>
+      </div>
+    </div>
+
+    <!-- Slide 5b: Using connectors in a conversation -->
+    <div class="slide" id="s5b">
+      <div class="slide-label">Concept 4 of 6 — Using them</div>
+      <div class="slide-title">How to use a Connector in a conversation</div>
+      <div class="body-text">
+        <p>Connectors are not on by default in every chat. You enable them per conversation.</p>
+        <ul class="step-list">
+          <li><div class="step-num">1</div><div>Click the <strong>+</strong> button (lower left of the chat input), or type <code>/</code> to open the menu.</div></li>
+          <li><div class="step-num">2</div><div>Hover over <strong>Connectors</strong> to open the connector menu.</div></li>
+          <li><div class="step-num">3</div><div>Toggle on only the specific connector(s) you need for that conversation.</div></li>
+          <li><div class="step-num">4</div><div>Claude can now use those services when relevant. Example: with QuickBooks enabled, ask "Pull the open invoices for Acme Corp."</div></li>
+        </ul>
+
+        <div class="path-box" style="margin-top:0.875rem;">
+          <div class="path-title">⚙️ Tool access mode — if you have many connectors</div>
+          <p style="font-size:14px;color:var(--gray-700);line-height:1.6;">From the same <strong>+</strong> menu → Connectors → <strong>Tool access</strong>, you can set how connectors load:</p>
+          <ul style="margin-top:0.5rem;padding-left:1rem;font-size:14px;color:var(--gray-700);line-height:1.8;">
+            <li><strong>Auto</strong> (default) — Claude decides when to use connectors. Fine for most users.</li>
+            <li><strong>On demand</strong> — Claude only uses a connector when you explicitly ask. Switch to this if you have 10+ connectors active, to keep token use in check.</li>
+          </ul>
+        </div>
+
+        <div class="path-box" style="margin-top:0.75rem;">
+          <div class="path-title">🔌 To disconnect when done</div>
+          <div class="path-crumbs">
+            <span class="crumb">Settings</span><span class="arrow">→</span>
+            <span class="crumb">Connectors</span><span class="arrow">→</span>
+            <span class="disc-btn" style="font-size:13px;padding:3px 10px;">Disconnect</span>
+          </div>
+          <div class="path-note">Or use the <strong>+</strong> menu mid-chat to toggle off connectors you no longer need in that conversation.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 6: Prompts -->
+    <div class="slide" id="s6">
+      <div class="slide-label">Concept 5 of 6</div>
+      <div class="slide-title">Prompts: bad vs good</div>
+      <div class="body-text">
+        <p>Vague prompts cost more tokens. Claude guesses, asks clarifying questions, or produces output you'll revise across multiple turns. Be specific from the start.</p>
+        <div class="card bad" style="margin-top:1rem;">
+          <div class="card-label">Bad — vague, forces follow-up turns</div>
+          <p class="prompt-text">"Can you help me write something for a client?"</p>
+          <p class="why">Claude has to ask what client, what content type, what tone — 3–4 extra turns you didn't need.</p>
+        </div>
+        <div class="card good">
+          <div class="card-label">Good — complete in one shot</div>
+          <p class="prompt-text">"Write a 3-sentence follow-up email to a residential client who received a foundation repair estimate last week. Tone: professional, reassuring. CTA: schedule a call."</p>
+          <p class="why">One prompt. One response. Done.</p>
+        </div>
+        <div class="card bad" style="margin-top:0.6rem;">
+          <div class="card-label">Bad — pleasantries waste tokens</div>
+          <p class="prompt-text">"Hi Claude! Hope you're doing well. I was wondering if maybe you could possibly help me..."</p>
+          <p class="why">Every extra word is a token. Claude doesn't need a greeting.</p>
+        </div>
+        <div class="card good">
+          <div class="card-label">Good — direct</div>
+          <p class="prompt-text">"Summarize this scope of work in 5 bullet points. [paste text]"</p>
+          <p class="why">Gets the job done.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 7: Projects -->
+    <div class="slide" id="s7">
+      <div class="slide-label">Concept 6 of 6</div>
+      <div class="slide-title">Use Projects — don't repeat yourself</div>
+      <div class="body-text">
+        <p>Instead of pasting company background or client context into every chat, store it once in a Claude Project. That context loads efficiently without bloating individual conversations.</p>
+        <ul class="step-list">
+          <li><div class="step-num">1</div><div>Create a Project in Claude.ai — e.g., "JP Virtual — Client Onboarding" or per client name.</div></li>
+          <li><div class="step-num">2</div><div>Upload files once: SOPs, templates, client background, tone guides. Don't paste these into every chat.</div></li>
+          <li><div class="step-num">3</div><div>Write Project Instructions — tell Claude its role, your preferred format, any constraints.</div></li>
+          <li><div class="step-num">4</div><div>Start short, focused conversations inside the project for each task.</div></li>
+          <li><div class="step-num">5</div><div>Start a new conversation for each distinct task. Never keep one thread running all week.</div></li>
+        </ul>
+        <div class="ib">Note: Connectors only work inside private projects, not shared projects.</div>
+      </div>
+    </div>
+
+    <!-- Slide 8: Usage — corrected from actual screenshot -->
+    <div class="slide" id="s8">
+      <div class="slide-label">How-to</div>
+      <div class="slide-title">Check your real usage screen</div>
+      <div class="body-text">
+        <p>Navigate here: <code>Settings → Usage</code> (left sidebar, both web and desktop app).</p>
+        <p style="margin-top:0.5rem;font-size:14px;color:#6B6B66;">You'll see three sections — here's what they actually mean:</p>
+
+        <div class="usage-mock">
+          <div class="usage-section-h">Your usage limits <span class="plan-badge">Team</span></div>
+
+          <div class="usage-row">
+            <div class="usage-row-hdr">
+              <div><div class="usage-row-label">Current session</div><div class="usage-row-sub">Resets in 2 hr 40 min</div></div>
+              <div class="usage-pct">13% used</div>
+            </div>
+            <div class="ubar"><div class="ubar-fill" style="width:13%;"></div></div>
+          </div>
+
+          <hr class="usage-divider">
+          <div class="usage-sub-h">Weekly limits</div>
+
+          <div class="usage-row">
+            <div class="usage-row-hdr">
+              <div><div class="usage-row-label">All models</div><div class="usage-row-sub">Resets Mon 2:00 PM</div></div>
+              <div class="usage-pct">5% used</div>
+            </div>
+            <div class="ubar"><div class="ubar-fill" style="width:5%;"></div></div>
+          </div>
+
+          <div class="usage-row">
+            <div class="usage-row-hdr">
+              <div><div class="usage-row-label">Claude Design</div><div class="usage-row-sub">You haven't used Claude Design yet</div></div>
+              <div class="usage-pct">0% used</div>
+            </div>
+            <div class="ubar"><div class="ubar-fill" style="width:0%;"></div></div>
+          </div>
+
+          <hr class="usage-divider">
+          <div class="usage-sub-h">Additional features</div>
+
+          <div class="usage-row">
+            <div class="usage-row-hdr">
+              <div><div class="usage-row-label">Daily included routine runs</div><div class="usage-row-sub">You haven't run any routines yet</div></div>
+              <div class="usage-pct">0 / 25</div>
+            </div>
+            <div class="ubar"><div class="ubar-fill" style="width:0%;"></div></div>
+          </div>
+        </div>
+
+        <div class="callout-grid">
+          <div class="callout-card">
+            <div class="callout-label">Current session</div>
+            <div class="callout-val">Resets every few hours</div>
+            <div class="callout-sub">Hit this = wait for the reset timer shown on screen</div>
+          </div>
+          <div class="callout-card">
+            <div class="callout-label">Weekly — all models</div>
+            <div class="callout-val">Resets Mon 2pm</div>
+            <div class="callout-sub">Hit this = wait until Monday</div>
+          </div>
+          <div class="callout-card">
+            <div class="callout-label">Watch for</div>
+            <div class="callout-val">Above 70% weekly</div>
+            <div class="callout-sub">Go lean: shorter prompts, fewer turns</div>
+          </div>
+        </div>
+        <div class="wb" style="margin-top:0.875rem;">If you hit a cap mid-week, flag it to your manager. Don't wait until Claude stops responding.</div>
+      </div>
+    </div>
+
+    <!-- Slide 9: Checklist -->
+    <div class="slide" id="s9">
+      <div class="slide-label">Summary</div>
+      <div class="slide-title">Daily checklist</div>
+      <div class="body-text">
+        <ul class="final-list">
+          <li><div class="chk">✓</div>Write complete, specific prompts — no vague openers, no pleasantries</li>
+          <li><div class="chk">✓</div>Keep conversations under 6–7 turns — start fresh for each new task</li>
+          <li><div class="chk">✓</div>Disconnect connectors when done: Settings → Connectors → Disconnect</li>
+          <li><div class="chk">✓</div>Store context in Projects — don't paste it into every chat</li>
+          <li><div class="chk">✓</div>Check Settings → Usage — watch session % and weekly "All models" %</li>
+          <li><div class="chk">✓</div>Above 70% weekly — go lean: shorter prompts, fewer turns, no connectors</li>
+          <li><div class="chk">✓</div>Hit a cap? Flag it to your manager before Claude stops responding</li>
+        </ul>
+        <div class="ib" style="margin-top:1.5rem;">Questions or edge cases? Bring them to your team lead — don't burn a 10-turn conversation asking Claude to explain itself.</div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <div class="nav-bar">
+    <button class="btn" id="prevBtn" onclick="go(-1)" disabled>← Back</button>
+    <span class="slide-counter" id="counter">1 of 10</span>
+    <button class="btn primary" id="nextBtn" onclick="go(1)">Next →</button>
+  </div>
+</div>
+
+<script>
+  const slideOrder = ['s1','s2','s3','s4','s5','s5b','s6','s7','s8','s9'];
+  const tot = slideOrder.length;
+  let cur = 0;
+  function go(d) {
+    document.getElementById(slideOrder[cur]).classList.remove('active');
+    cur = Math.max(0, Math.min(tot - 1, cur + d));
+    document.getElementById(slideOrder[cur]).classList.add('active');
+    document.getElementById('prog').style.width = ((cur + 1) / tot * 100) + '%';
+    document.getElementById('counter').textContent = (cur + 1) + ' of ' + tot;
+    document.getElementById('prevBtn').disabled = cur === 0;
+    const nb = document.getElementById('nextBtn');
+    if (cur === tot - 1) {
+      nb.textContent = 'Done ✓';
+      nb.onclick = null;
+      nb.disabled = true;
+    } else {
+      nb.textContent = 'Next →';
+      nb.onclick = () => go(1);
+      nb.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>
