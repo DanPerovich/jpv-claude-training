@@ -665,38 +665,46 @@
 
 <script>
   (function() {
-    var lastHeight = 0;
-    
     function sendHeight() {
       var height = document.body.scrollHeight;
-      // Always send height, even if smaller than last
       if (window.parent !== window) {
         window.parent.postMessage({ type: 'trainingHeight', height: height }, '*');
       }
-      lastHeight = height;
     }
     
-    // Send on load
+    // Initial send
     sendHeight();
     
-    // Delay slightly to ensure DOM is ready
-    window.addEventListener('load', function() {
-      setTimeout(sendHeight, 100);
-    });
-    
-    // Watch for changes
-    if (typeof ResizeObserver !== 'undefined') {
-      new ResizeObserver(function() {
-        setTimeout(sendHeight, 50);
-      }).observe(document.body);
-    }
-    
-    // Also watch for click events on navigation buttons
+    // Watch for navigation button clicks
     document.addEventListener('click', function(e) {
-      if (e.target.tagName === 'BUTTON' || e.target.closest('button')) {
-        setTimeout(sendHeight, 150);
+      var btn = e.target.closest('button');
+      if (btn) {
+        // Delay to let DOM update after click
+        setTimeout(sendHeight, 200);
       }
     });
+    
+    // Also watch for keyboard navigation
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === ' ') {
+        setTimeout(sendHeight, 200);
+      }
+    });
+    
+    // Fallback: periodic check for any content changes
+    setInterval(sendHeight, 1000);
+    
+    // Watch for DOM mutations as backup
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(function() {
+        setTimeout(sendHeight, 100);
+      }).observe(document.body, { 
+        childList: true, 
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['style', 'class']
+      });
+    }
   })();
 </script>
 </body>
