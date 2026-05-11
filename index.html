@@ -3,28 +3,40 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <title>JP Virtual — Claude Efficiency Training</title>
 <style>
+  /* Colors & fonts aligned with https://jp-virtual.com (jp-vritual.com is unavailable) */
   :root {
-    --teal: #1D9E75;
-    --teal-dark: #0F6E56;
-    --teal-light: #E1F5EE;
-    --teal-border: #5DCAA5;
+    --accent: #00b4d8;
+    --accent2: #e8f7f9;
+    --accent3: #7dd3e0;
+    --accent4: #0096c7;
+    --primary: #1a4d5e;
+    --light-bg: #f0f9fb;
+    --medium-bg: #b8e6ef;
+    --teal: var(--accent);
+    --teal-dark: var(--primary);
+    --teal-light: var(--accent2);
+    --teal-border: var(--accent3);
     --amber: #BA7517;
     --amber-light: #FAEEDA;
     --red: #993C1D;
     --red-light: #FCEBEB;
     --red-border: #F09595;
-    --blue-light: #B5D4F4;
-    --blue-dark: #042C53;
-    --gray-100: #F5F5F3;
-    --gray-200: #E8E8E4;
-    --gray-300: #D3D1C7;
-    --gray-500: #8C8C86;
-    --gray-700: #4A4A46;
-    --gray-900: #1A1A18;
-    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --mono: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    --blue-light: var(--medium-bg);
+    --blue-dark: var(--primary);
+    --gray-100: var(--accent2);
+    --gray-200: #dee2e6;
+    --gray-300: #ced4da;
+    --gray-500: #6c757d;
+    --gray-700: #495057;
+    --gray-900: #121212;
+    --font: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-heading: 'Raleway', 'Open Sans', sans-serif;
+    --mono: ui-monospace, 'SF Mono', 'Fira Code', Menlo, Consolas, monospace;
     --radius: 10px;
     --radius-sm: 6px;
   }
@@ -32,7 +44,7 @@
   html { font-size: 16px; }
   body {
     font-family: var(--font);
-    background: #F0EFEB;
+    background: var(--light-bg);
     min-height: 100vh;
     display: flex;
     align-items: flex-start;
@@ -40,15 +52,16 @@
     padding: 2rem 1rem;
   }
   .shell {
-    background: white;
+    background: #fff;
+    border: 1px solid var(--gray-200);
     border-radius: 16px;
-    box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 24px rgba(26, 77, 94, 0.08);
     width: 100%;
     max-width: 700px;
     overflow: hidden;
   }
   .header {
-    background: var(--teal);
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent4) 100%);
     padding: 1.25rem 2rem;
     display: flex;
     align-items: center;
@@ -82,10 +95,10 @@
   .slide { display: none; }
   .slide.active { display: block; }
   .slide-label { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; color: var(--gray-500); text-transform: uppercase; margin-bottom: 0.4rem; }
-  .slide-title { font-size: 24px; font-weight: 600; color: var(--gray-900); margin-bottom: 1rem; line-height: 1.2; }
+  .slide-title { font-family: var(--font-heading); font-size: 24px; font-weight: 700; color: var(--gray-900); margin-bottom: 1rem; line-height: 1.2; letter-spacing: -0.02em; }
   .body-text { font-size: 15px; color: var(--gray-700); line-height: 1.7; }
   .ib {
-    background: #F0FAF6;
+    background: var(--accent2);
     border-left: 3px solid var(--teal);
     border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
     padding: 0.75rem 1rem;
@@ -107,9 +120,9 @@
   /* Token viz */
   .token-row { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 0.75rem; }
   .token-chip {
-    background: #EBF3FD;
-    color: #1A4A7A;
-    border: 0.5px solid #B5D4F4;
+    background: var(--accent2);
+    color: var(--primary);
+    border: 0.5px solid var(--accent3);
     border-radius: 4px;
     padding: 3px 9px;
     font-size: 13px;
@@ -157,7 +170,7 @@
   .bad .card-label { color: var(--red); }
   .good .card-label { color: var(--teal-dark); }
   .bad p, .bad li { color: #4A1B0C; font-size: 14px; line-height: 1.5; }
-  .good p, .good li { color: #04342C; font-size: 14px; line-height: 1.5; }
+  .good p, .good li { color: var(--primary); font-size: 14px; line-height: 1.5; }
   .prompt-text { font-family: var(--mono); font-size: 13px; line-height: 1.6; }
   .why { font-size: 12px; margin-top: 0.4rem; opacity: 0.75; font-style: italic; }
   /* Path boxes */
@@ -203,7 +216,7 @@
   .usage-row-sub { font-size: 12px; color: var(--gray-500); margin-top: 1px; }
   .usage-pct { font-size: 13px; color: var(--gray-700); }
   .ubar { background: var(--gray-300); border-radius: 4px; height: 8px; margin-top: 5px; }
-  .ubar-fill { height: 8px; border-radius: 4px; background: #378ADD; }
+  .ubar-fill { height: 8px; border-radius: 4px; background: var(--accent); }
   .usage-divider { border: none; border-top: 0.5px solid var(--gray-200); margin: 1rem 0; }
   .usage-sub-h { font-size: 15px; font-weight: 600; color: var(--gray-900); margin-bottom: 0.75rem; }
   /* Callout grid */
@@ -240,8 +253,8 @@
   }
   .btn:hover { background: var(--gray-100); }
   .btn:disabled { opacity: 0.3; cursor: default; }
-  .btn.primary { background: var(--teal); color: white; border-color: var(--teal); }
-  .btn.primary:hover { background: var(--teal-dark); border-color: var(--teal-dark); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+  .btn.primary:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
   .slide-counter { font-size: 13px; color: var(--gray-500); }
   code { font-family: var(--mono); font-size: 13px; background: var(--gray-100); border: 0.5px solid var(--gray-200); border-radius: 4px; padding: 1px 6px; }
   strong { font-weight: 600; color: var(--gray-900); }
@@ -265,7 +278,7 @@
     <a class="header-link" href="level2.html">Level 2</a>
   </div>
   <div class="progress-wrap">
-    <div class="progress-fill" id="prog" style="width:9.1%"></div>
+    <div class="progress-fill" id="prog" style="width:7.7%"></div>
   </div>
 
   <div class="content">
@@ -287,7 +300,7 @@
       <div class="slide-title">What are tokens?</div>
       <div class="body-text">
         <p>Tokens are the units Claude uses to read and write. Roughly <strong>1 token = ¾ of a word</strong>. Every message you send and every response you receive burns tokens from your usage limit.</p>
-        <p style="margin-top:0.75rem;font-size:14px;color:#6B6B66;">This sentence, broken into tokens:</p>
+        <p style="margin-top:0.75rem;font-size:14px;color:var(--gray-500);">This sentence, broken into tokens:</p>
         <div class="token-row">
           <span class="token-chip">The</span><span class="token-chip"> quick</span><span class="token-chip"> brown</span><span class="token-chip"> fox</span><span class="token-chip"> jumps</span><span class="token-chip"> over</span><span class="token-chip"> the</span><span class="token-chip"> lazy</span><span class="token-chip"> dog</span>
         </div>
@@ -420,6 +433,93 @@
       </div>
     </div>
 
+    <!-- Slide 6b: Advanced prompting — structure -->
+    <div class="slide" id="s6b">
+      <div class="slide-label">Advanced prompting — Part 1</div>
+      <div class="slide-title">How to structure prompts for better output</div>
+      <div class="body-text">
+        <p>Claude 4.7 is significantly more literal than previous versions. If you want an instruction to apply across the whole task, say so explicitly. Don't assume it will infer your intent.</p>
+
+        <div class="path-box" style="margin-top:1rem;">
+          <div class="path-title">📄 Long documents: put the doc first, question last</div>
+          <p style="font-size:14px;color:var(--gray-700);line-height:1.6;">Anthropic recommends placing your document(s) at the <strong>top</strong> of the prompt and your actual question or instruction at the <strong>end</strong>. This ordering can significantly improve output quality.</p>
+          <div style="background:white;border:0.5px solid var(--gray-200);border-radius:var(--radius-sm);padding:0.75rem 1rem;margin-top:0.6rem;font-family:var(--mono);font-size:12px;line-height:1.8;color:var(--gray-700);">
+            [Paste the document here]<br><br>
+            Given the document above, summarize the three most critical risks.
+          </div>
+        </div>
+
+        <div class="path-box" style="margin-top:0.75rem;">
+          <div class="path-title">🏷️ XML tags reduce misunderstandings</div>
+          <p style="font-size:14px;color:var(--gray-700);line-height:1.5;margin-bottom:0.5rem;">Wrapping sections in XML tags tells Claude exactly what belongs where. Especially useful for complex prompts with multiple inputs.</p>
+          <div style="background:white;border:0.5px solid var(--gray-200);border-radius:var(--radius-sm);padding:0.75rem 1rem;font-family:var(--mono);font-size:12px;line-height:1.9;color:var(--gray-700);">
+            &lt;context&gt;<br>
+            &nbsp;&nbsp;[Background info, client details, relevant docs]<br>
+            &lt;/context&gt;<br><br>
+            &lt;task&gt;<br>
+            &nbsp;&nbsp;[What you want Claude to do]<br>
+            &lt;/task&gt;<br><br>
+            &lt;output_format&gt;<br>
+            &nbsp;&nbsp;[Bullet points / email / table / etc.]<br>
+            &lt;/output_format&gt;
+          </div>
+        </div>
+
+        <div class="path-box" style="margin-top:0.75rem;">
+          <div class="path-title">📌 Analyzing long docs: quote first, then analyze</div>
+          <p style="font-size:14px;color:var(--gray-700);line-height:1.6;">Ask Claude to pull the relevant quotes or sections first, <em>then</em> do the analysis. This grounds the answer in the actual document before Claude starts reasoning — and produces more accurate results.</p>
+          <div style="background:white;border:0.5px solid var(--gray-200);border-radius:var(--radius-sm);padding:0.75rem 1rem;margin-top:0.5rem;font-family:var(--mono);font-size:12px;line-height:1.8;color:var(--gray-700);">
+            First, pull the exact quotes from the contract that relate to payment terms. Then, based only on those quotes, summarize the key obligations.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 6c: Advanced prompting — effort + design -->
+    <div class="slide" id="s6c">
+      <div class="slide-label">Advanced prompting — Part 2</div>
+      <div class="slide-title">Effort levels, design bias, and the right framing</div>
+      <div class="body-text">
+
+        <div class="path-box">
+          <div class="path-title">⚡ Effort level is a real lever</div>
+          <p style="font-size:14px;color:var(--gray-700);line-height:1.6;">For coding and agentic tasks, Anthropic recommends setting effort to <strong>xhigh</strong> or at least <strong>high</strong>. For simple, quick tasks, <strong>medium</strong> or <strong>low</strong> is more token-efficient. You can set this explicitly in your prompt:</p>
+          <div style="background:white;border:0.5px solid var(--gray-200);border-radius:var(--radius-sm);padding:0.75rem 1rem;margin-top:0.5rem;font-family:var(--mono);font-size:12px;line-height:1.8;color:var(--gray-700);">
+            Use high effort. Review this code for edge cases and security issues.<br><br>
+            <span style="color:var(--gray-500);">— vs —</span><br><br>
+            Quick task, low effort needed. Reformat this list alphabetically.
+          </div>
+        </div>
+
+        <div class="path-box" style="margin-top:0.75rem;">
+          <div class="path-title">🎨 Claude 4.7 has a default aesthetic bias</div>
+          <p style="font-size:14px;color:var(--gray-700);line-height:1.6;">When generating visual output or design-adjacent work, Claude 4.7 defaults to warm cream backgrounds, serif fonts, and terracotta accents. If that's not what you want, specify your palette and visual direction upfront.</p>
+          <div class="card bad" style="margin-top:0.6rem;">
+            <div class="card-label">Leaves Claude to its defaults</div>
+            <p class="prompt-text">"Create a one-pager for this service."</p>
+            <p class="why">You'll get the boutique coffee shop aesthetic whether you want it or not.</p>
+          </div>
+          <div class="card good" style="margin-top:0.5rem;">
+            <div class="card-label">Locks in your visual direction</div>
+            <p class="prompt-text">"Create a one-pager. Use a clean white background, sans-serif fonts (Inter or similar), blue and charcoal as primary colors. Corporate, not decorative."</p>
+          </div>
+        </div>
+
+        <div class="path-box" style="margin-top:0.75rem;">
+          <div class="path-title">🧠 Think of prompting as managing a sharp employee</div>
+          <p style="font-size:14px;color:var(--gray-700);line-height:1.5;">The best prompts aren't about magic words. They give Claude what any good employee needs:</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:0.6rem;">
+            <div style="background:white;border:0.5px solid var(--gray-200);border-radius:var(--radius-sm);padding:0.6rem 0.875rem;font-size:13px;color:var(--gray-700);">📋 <strong>Clear role</strong> — who is Claude in this task?</div>
+            <div style="background:white;border:0.5px solid var(--gray-200);border-radius:var(--radius-sm);padding:0.6rem 0.875rem;font-size:13px;color:var(--gray-700);">📁 <strong>Clear context</strong> — what does it need to know?</div>
+            <div style="background:white;border:0.5px solid var(--gray-200);border-radius:var(--radius-sm);padding:0.6rem 0.875rem;font-size:13px;color:var(--gray-700);">🚧 <strong>Clear constraints</strong> — what are the limits?</div>
+            <div style="background:white;border:0.5px solid var(--gray-200);border-radius:var(--radius-sm);padding:0.6rem 0.875rem;font-size:13px;color:var(--gray-700);">📌 <strong>Clear examples</strong> — what does good look like?</div>
+            <div style="background:white;border:0.5px solid var(--gray-200);border-radius:var(--radius-sm);padding:0.6rem 0.875rem;font-size:13px;color:var(--gray-700);grid-column:1/-1;">✅ <strong>Clear permission boundaries</strong> — what can it decide vs. what needs approval?</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
     <!-- Slide 7: Projects -->
     <div class="slide" id="s7">
       <div class="slide-label">Concept 6 of 6</div>
@@ -443,7 +543,7 @@
       <div class="slide-title">Check your real usage screen</div>
       <div class="body-text">
         <p>Navigate here: <code>Settings → Usage</code> (left sidebar, both web and desktop app).</p>
-        <p style="margin-top:0.5rem;font-size:14px;color:#6B6B66;">You'll see three sections — here's what they actually mean:</p>
+        <p style="margin-top:0.5rem;font-size:14px;color:var(--gray-500);">You'll see three sections — here's what they actually mean:</p>
 
         <div class="usage-mock">
           <div class="usage-section-h">Your usage limits <span class="plan-badge">Team</span></div>
@@ -518,9 +618,9 @@
         <div style="display:flex;flex-direction:column;gap:8px;margin-top:1rem;">
 
           <div style="display:grid;grid-template-columns:90px 1fr;gap:0;border:0.5px solid var(--gray-200);border-radius:var(--radius);overflow:hidden;">
-            <div style="background:#E1F5EE;padding:0.875rem 1rem;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border-right:0.5px solid var(--teal-border);">
-              <div style="font-size:11px;font-weight:700;color:var(--teal-dark);text-transform:uppercase;letter-spacing:0.07em;">Haiku</div>
-              <div style="font-size:11px;color:var(--teal-dark);margin-top:3px;">Lightest</div>
+            <div style="background:#e8f6f3;padding:0.875rem 1rem;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border-right:0.5px solid #5ec4b0;">
+              <div style="font-size:11px;font-weight:700;color:#0d5c4d;text-transform:uppercase;letter-spacing:0.07em;">Haiku</div>
+              <div style="font-size:11px;color:#0d5c4d;margin-top:3px;">Lightest</div>
             </div>
             <div style="padding:0.875rem 1rem;background:white;">
               <div style="font-size:13px;font-weight:600;color:var(--gray-900);margin-bottom:4px;">Fast answers, simple tasks</div>
@@ -530,9 +630,9 @@
           </div>
 
           <div style="display:grid;grid-template-columns:90px 1fr;gap:0;border:0.5px solid var(--gray-200);border-radius:var(--radius);overflow:hidden;">
-            <div style="background:#EBF3FD;padding:0.875rem 1rem;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border-right:0.5px solid #B5D4F4;">
-              <div style="font-size:11px;font-weight:700;color:var(--blue-dark);text-transform:uppercase;letter-spacing:0.07em;">Sonnet</div>
-              <div style="font-size:11px;color:var(--blue-dark);margin-top:3px;">Default ✦</div>
+            <div style="background:#e3eefc;padding:0.875rem 1rem;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border-right:0.5px solid #5b9bd5;">
+              <div style="font-size:11px;font-weight:700;color:#1a4480;text-transform:uppercase;letter-spacing:0.07em;">Sonnet</div>
+              <div style="font-size:11px;color:#1a4480;margin-top:3px;">Default ✦</div>
             </div>
             <div style="padding:0.875rem 1rem;background:white;">
               <div style="font-size:13px;font-weight:600;color:var(--gray-900);margin-bottom:4px;">Most everyday work — start here</div>
@@ -577,6 +677,8 @@
       <div class="body-text">
         <ul class="final-list">
           <li><div class="chk">✓</div>Write complete, specific prompts — no vague openers, no pleasantries</li>
+          <li><div class="chk">✓</div>For long docs: paste the doc first, question last — use XML tags for complex prompts</li>
+          <li><div class="chk">✓</div>Set effort level explicitly — high/xhigh for complex work, low/medium for simple tasks</li>
           <li><div class="chk">✓</div>Keep conversations under 6–7 turns — start fresh for each new task</li>
           <li><div class="chk">✓</div>Use Sonnet by default — drop to Haiku for simple tasks, Opus only when Sonnet isn't enough</li>
           <li><div class="chk">✓</div>Disconnect connectors when done: Settings → Connectors → Disconnect</li>
@@ -594,13 +696,13 @@
 
   <div class="nav-bar">
     <button class="btn" id="prevBtn" onclick="go(-1)" disabled>← Back</button>
-    <span class="slide-counter" id="counter">1 of 11</span>
+    <span class="slide-counter" id="counter">1 of 13</span>
     <button class="btn primary" id="nextBtn" onclick="go(1)">Next →</button>
   </div>
 </div>
 
 <script>
-  const slideOrder = ['s1','s2','s3','s4','s5','s5b','s6','s7','s_models','s8','s9'];
+  const slideOrder = ['s1','s2','s3','s4','s5','s5b','s6','s6b','s6c','s7','s_models','s8','s9'];
   const tot = slideOrder.length;
   let cur = 0;
   function go(d) {

@@ -3,28 +3,40 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JP Virtual — Claude Training Level 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>JP Virtual — Claude Efficiency Training — Level 2</title>
 <style>
+  /* Colors & fonts aligned with https://jp-virtual.com (jp-vritual.com is unavailable) */
   :root {
-    --teal: #1D9E75;
-    --teal-dark: #0F6E56;
-    --teal-light: #E1F5EE;
-    --teal-border: #5DCAA5;
+    --accent: #00b4d8;
+    --accent2: #e8f7f9;
+    --accent3: #7dd3e0;
+    --accent4: #0096c7;
+    --primary: #1a4d5e;
+    --light-bg: #f0f9fb;
+    --medium-bg: #b8e6ef;
+    --teal: var(--accent);
+    --teal-dark: var(--primary);
+    --teal-light: var(--accent2);
+    --teal-border: var(--accent3);
     --amber: #BA7517;
     --amber-light: #FAEEDA;
     --red: #993C1D;
     --red-light: #FCEBEB;
     --red-border: #F09595;
-    --blue-light: #B5D4F4;
-    --blue-dark: #042C53;
-    --gray-100: #F5F5F3;
-    --gray-200: #E8E8E4;
-    --gray-300: #D3D1C7;
-    --gray-500: #8C8C86;
-    --gray-700: #4A4A46;
-    --gray-900: #1A1A18;
-    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --mono: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    --blue-light: var(--medium-bg);
+    --blue-dark: var(--primary);
+    --gray-100: var(--accent2);
+    --gray-200: #dee2e6;
+    --gray-300: #ced4da;
+    --gray-500: #6c757d;
+    --gray-700: #495057;
+    --gray-900: #121212;
+    --font: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-heading: 'Raleway', 'Open Sans', sans-serif;
+    --mono: ui-monospace, 'SF Mono', 'Fira Code', Menlo, Consolas, monospace;
     --radius: 10px;
     --radius-sm: 6px;
   }
@@ -32,7 +44,7 @@
   html { font-size: 16px; }
   body {
     font-family: var(--font);
-    background: #F0EFEB;
+    background: var(--light-bg);
     min-height: 100vh;
     display: flex;
     align-items: flex-start;
@@ -40,15 +52,16 @@
     padding: 2rem 1rem;
   }
   .shell {
-    background: white;
+    background: #fff;
+    border: 1px solid var(--gray-200);
     border-radius: 16px;
-    box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 24px rgba(26, 77, 94, 0.08);
     width: 100%;
     max-width: 700px;
     overflow: hidden;
   }
   .header {
-    background: var(--teal);
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent4) 100%);
     padding: 1.25rem 2rem;
     display: flex;
     align-items: center;
@@ -69,16 +82,23 @@
     white-space: nowrap;
   }
   .header-link:hover { background: rgba(255,255,255,0.15); }
+  a.training-l1-link {
+    color: var(--teal-dark);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid var(--teal-border);
+  }
+  a.training-l1-link:hover { color: var(--teal); }
   .progress-wrap { background: rgba(255,255,255,0.2); height: 3px; }
   .progress-fill { height: 3px; background: white; transition: width 0.4s ease; }
   .content { padding: 2rem 2rem 1.5rem; }
   .slide { display: none; }
   .slide.active { display: block; }
   .slide-label { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; color: var(--gray-500); text-transform: uppercase; margin-bottom: 0.4rem; }
-  .slide-title { font-size: 24px; font-weight: 600; color: var(--gray-900); margin-bottom: 1rem; line-height: 1.2; }
+  .slide-title { font-family: var(--font-heading); font-size: 24px; font-weight: 700; color: var(--gray-900); margin-bottom: 1rem; line-height: 1.2; letter-spacing: -0.02em; }
   .body-text { font-size: 15px; color: var(--gray-700); line-height: 1.7; }
   .ib {
-    background: #F0FAF6;
+    background: var(--accent2);
     border-left: 3px solid var(--teal);
     border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
     padding: 0.75rem 1rem;
@@ -112,7 +132,7 @@
   .bad .card-label { color: var(--red); }
   .good .card-label { color: var(--teal-dark); }
   .bad p, .bad li { color: #4A1B0C; font-size: 14px; line-height: 1.5; }
-  .good p, .good li { color: #04342C; font-size: 14px; line-height: 1.5; }
+  .good p, .good li { color: var(--primary); font-size: 14px; line-height: 1.5; }
   .path-box {
     background: var(--gray-100);
     border: 0.5px solid var(--gray-200);
@@ -126,9 +146,9 @@
   .step-list li:last-child { border-bottom: none; }
   .step-num { min-width: 22px; height: 22px; background: var(--teal); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; margin-top: 1px; flex-shrink: 0; }
   .final-list { list-style: none; padding: 0; margin-top: 1rem; }
-  .final-list li { display: flex; gap: 10px; padding: 9px 0; border-bottom: 0.5px solid var(--gray-200); font-size: 14px; color: var(--gray-700); align-items: flex-start; line-height: 1.5; }
+  .final-list li { display: flex; gap: 10px; padding: 9px 0; border-bottom: 0.5px solid var(--gray-200); font-size: 14px; color: var(--gray-700); align-items: center; line-height: 1.5; }
   .final-list li:last-child { border-bottom: none; }
-  .chk { width: 20px; height: 20px; border: 1.5px solid var(--teal); border-radius: 5px; background: var(--teal-light); display: flex; align-items: center; justify-content: center; color: var(--teal-dark); font-size: 12px; min-width: 20px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+  .chk { width: 20px; height: 20px; border: 1.5px solid var(--teal); border-radius: 5px; background: var(--teal-light); display: flex; align-items: center; justify-content: center; color: var(--teal-dark); font-size: 12px; min-width: 20px; font-weight: 700; }
   .nav-bar {
     display: flex;
     align-items: center;
@@ -151,8 +171,8 @@
   }
   .btn:hover { background: var(--gray-100); }
   .btn:disabled { opacity: 0.3; cursor: default; }
-  .btn.primary { background: var(--teal); color: white; border-color: var(--teal); }
-  .btn.primary:hover { background: var(--teal-dark); border-color: var(--teal-dark); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+  .btn.primary:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
   .slide-counter { font-size: 13px; color: var(--gray-500); }
   code { font-family: var(--mono); font-size: 13px; background: var(--gray-100); border: 0.5px solid var(--gray-200); border-radius: 4px; padding: 1px 6px; }
   strong { font-weight: 600; color: var(--gray-900); }
@@ -171,7 +191,7 @@
   <div class="header">
     <div>
       <div class="header-brand">JP Virtual</div>
-      <div class="header-title">Claude Training — Level 2</div>
+      <div class="header-title">Claude Efficiency Training — Level 2</div>
     </div>
     <a class="header-link" href="index.html">Level 1</a>
   </div>
@@ -186,7 +206,7 @@
       <div class="slide-title">Trust, quality &amp; day-to-day workflows</div>
       <div class="body-text">
         <p>Level 1 covered tokens, turns, connectors, prompts, Projects, models, and usage. This module adds what you need to use Claude safely and professionally every day: data rules, verification, client-ready output, and practical habits.</p>
-        <div class="ib">Complete <a href="index.html" style="color:var(--teal-dark);font-weight:600;">Level 1</a> first if you haven't already — Level 2 assumes you know those habits.</div>
+        <div class="ib">Complete <a class="training-l1-link" href="index.html">Level 1</a> first if you haven't already — Level 2 assumes you know those habits.</div>
       </div>
     </div>
 
@@ -362,7 +382,7 @@
           <li><div class="chk">✓</div>Structure prompts (phases, format, one revision list) to stay efficient</li>
           <li><div class="chk">✓</div>Use mobile for light tasks; desktop for heavy files and connectors</li>
         </ul>
-        <div class="ib" style="margin-top:1.25rem;">Back to <a href="index.html" style="color:var(--teal-dark);font-weight:600;">Level 1 — Efficiency</a> for tokens, connectors, and usage details.</div>
+        <div class="ib" style="margin-top:1.25rem;">Back to <a class="training-l1-link" href="index.html">Level 1 — Efficiency</a> for tokens, connectors, and usage details.</div>
       </div>
     </div>
 
