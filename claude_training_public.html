@@ -7,6 +7,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <title>Using Claude Efficiently — A Practical Guide</title>
+<script>
+  window.addEventListener('message', function(e) {
+    if (e.data && e.data.type === 'trainingHeight') {
+      var iframe = document.querySelector('iframe[title="Claude Efficiency Training"]');
+      if (iframe) {
+        iframe.style.height = e.data.height + 'px';
+      }
+    }
+  });
+</script>
 <style>
   /* Colors & fonts aligned with https://jp-virtual.com (jp-vritual.com is unavailable) */
   :root {
@@ -661,6 +671,26 @@
       nb.disabled = false;
     }
   }
+</script>
+
+<script>
+  (function() {
+    function sendHeight() {
+      const height = document.body.scrollHeight;
+      if (window.parent !== window) {
+        window.parent.postMessage({ type: 'trainingHeight', height: height }, '*');
+      }
+    }
+    
+    // Send height on load and whenever content changes
+    sendHeight();
+    window.addEventListener('load', sendHeight);
+    
+    // Use ResizeObserver if available
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(sendHeight).observe(document.body);
+    }
+  })();
 </script>
 </body>
 </html>
