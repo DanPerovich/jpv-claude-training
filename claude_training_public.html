@@ -665,21 +665,38 @@
 
 <script>
   (function() {
+    var lastHeight = 0;
+    
     function sendHeight() {
-      const height = document.body.scrollHeight;
+      var height = document.body.scrollHeight;
+      // Always send height, even if smaller than last
       if (window.parent !== window) {
         window.parent.postMessage({ type: 'trainingHeight', height: height }, '*');
       }
+      lastHeight = height;
     }
     
-    // Send height on load and whenever content changes
+    // Send on load
     sendHeight();
-    window.addEventListener('load', sendHeight);
     
-    // Use ResizeObserver if available
+    // Delay slightly to ensure DOM is ready
+    window.addEventListener('load', function() {
+      setTimeout(sendHeight, 100);
+    });
+    
+    // Watch for changes
     if (typeof ResizeObserver !== 'undefined') {
-      new ResizeObserver(sendHeight).observe(document.body);
+      new ResizeObserver(function() {
+        setTimeout(sendHeight, 50);
+      }).observe(document.body);
     }
+    
+    // Also watch for click events on navigation buttons
+    document.addEventListener('click', function(e) {
+      if (e.target.tagName === 'BUTTON' || e.target.closest('button')) {
+        setTimeout(sendHeight, 150);
+      }
+    });
   })();
 </script>
 </body>
